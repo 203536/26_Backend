@@ -1,2 +1,83 @@
-<h1>보유 도서 목록</h1>
-<p>책 <%= data.length %>권</p>
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+    <meta charset="UTF-8">
+    <title>도서 목록 페이지</title>
+    <link rel="stylesheet" href="/stylesheets/style.css">
+</head>
+
+<body>
+    <!-- withdrawn이 true면 제적 도서 목록, false면 보유 도서 목록 -->
+    <h1>
+        <%= withdrawn ? '제적 도서 목록' : '보유 도서 목록' %>
+    </h1>
+    <% if (withdrawn) { %>
+        <a href="/">보유 도서 목록</a>
+        <% } else { %>
+            <a href="/insert">도서추가</a>
+            <a href="/withdrawn">제적 도서 보기</a>
+            <% } %>
+                <hr>
+                <table border="1">
+                    <tr>
+                        <th>번호</th>
+                        <th>제목</th>
+                        <th>저자</th>
+                        <th>출판사</th>
+                        <th>발행일</th>
+                        <th>소장</th>
+                        <th>현재 위치</th>
+                        <th>상태</th>
+                        <th class="btn-col">관리</th>
+                        <th class="btn-col">수정</th>
+                        <th class="btn-col">삭제</th>
+                    </tr>
+                    <!-- routes에서 넘긴 data(도서 배열)를 한 줄씩 출력 -->
+                    <% data.forEach(function(item, index){ %>
+                        <tr>
+                            <!-- 번호는 book_id가 아니라 화면 순서대로 1, 2, 3... (삭제해도 번호가 안 비게) -->
+                            <td>
+                                <%= index + 1 %>
+                            </td>
+                            <td>
+                                <%= item.title %>
+                            </td>
+                            <td>
+                                <%= item.author %>
+                            </td>
+                            <td>
+                                <%= item.publisher %>
+                            </td>
+                            <td>
+                                <%= item.pub_date %>
+                            </td>
+                            <td>
+                                <%= item.home_lib %>
+                            </td>
+                            <td>
+                                <%= item.location %>
+                            </td>
+                            <!-- 보관중일 때만 대출 가능 표시 -->
+                            <td>
+                                <%= item.status %>
+                                    <% if (item.status=='보관중' ) { %> (대출 가능) <% } %>
+                            </td>
+                            <!-- 관리 화면: 상태 변경, 이동 이력, 관리 메모를 한 곳에서 -->
+                            <td class="btn-col"><a class="btn-manage" href="/review/<%= item.book_id %>">관리</a></td>
+                            <td class="btn-col"><a href="/edit/<%= item.book_id %>">수정</a></td>
+                            <!-- 완전 삭제는 되돌릴 수 없어서 확인창을 띄움 -->
+                            <td class="btn-col"><a href="/delete/<%= item.book_id %>"
+                                    onclick="return confirm('이동 기록과 메모까지 전부 삭제됩니다. 진행할까요?')">삭제</a></td>
+                        </tr>
+                        <% }); %>
+                            <% if (data.length==0) { %>
+                                <tr>
+                                    <td colspan="11">해당하는 도서가 없습니다.</td>
+                                </tr>
+                                <% } %>
+                </table>
+                <%- include('footer') %>
+</body>
+
+</html>

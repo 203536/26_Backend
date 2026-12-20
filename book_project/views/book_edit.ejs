@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <title>도서 정보 수정 페이지</title>
+    <link rel="stylesheet" href="/stylesheets/style.css">
+</head>
+<body>
+    <h1>도서 정보 수정 페이지</h1>
+    <form method="post" enctype="multipart/form-data">
+        <fieldset>
+            <legend>수정데이터</legend>
+            <table>
+                <!-- BookId는 수정하면 안 되니까 disabled -->
+                <tr><td>BookId</td><td><input type="text" value="<%= data.book_id %>" disabled></td></tr>
+                <tr><td>제목</td><td><input type="text" name="title" size="50" value="<%= data.title %>" required></td></tr>
+                <tr><td>저자</td><td><input type="text" name="author" value="<%= data.author %>" required></td></tr>
+                <tr><td>출판사</td><td><input type="text" name="publisher" value="<%= data.publisher %>" required></td></tr>
+                <tr><td>발행일자</td><td><input type="date" name="pub_date" value="<%= data.pub_date %>" required></td></tr>
+                <tr><td>쪽수</td><td><input type="number" name="tot_page" value="<%= data.tot_page %>" required>페이지</td></tr>
+                <tr><td>ISBN</td><td><input type="text" name="isbn" maxlength="15" value="<%= data.isbn %>" required></td></tr>
+                <tr><td>정가</td><td><input type="number" name="price" value="<%= data.price %>" required>원</td></tr>
+                <tr><td>소장 도서관</td><td><%= data.home_lib %></td></tr>
+                <tr>
+                    <td>도서사진</td>
+                    <td>
+                        <img src="/images/<%= data.image %>" width="100" alt="도서사진"><br>
+                        <%= data.image %><br>
+                        <!-- 새 사진을 안 고르면 기존 사진 이름을 그대로 쓰기 위해 hidden으로 같이 보냄 -->
+                        <input type="hidden" name="old_image" value="<%= data.image %>">
+                        <input type="file" name="image" accept="image/*">
+                    </td>
+                </tr>
+            </table>
+            <input type="submit" value="제출">
+        </fieldset>
+    </form>
+    <a href="/review/<%= data.book_id %>">관리 화면으로</a>
+    <a href="/">도서목록</a>
+    <%- include('footer') %>
+</body>
+</html>

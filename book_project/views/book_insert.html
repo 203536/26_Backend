@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <title>도서 정보 입력 페이지</title>
+</head>
+<body>
+    <h1>도서 정보 입력 페이지</h1>
+    <!-- 사진 업로드가 있어서 enctype을 multipart/form-data로 지정 -->
+    <form method="post" enctype="multipart/form-data">
+        <fieldset>
+            <legend>입력데이터</legend>
+            <table>
+                <tr><td>제목</td><td><input type="text" name="title" size="50" required></td></tr>
+                <tr><td>저자</td><td><input type="text" name="author" required></td></tr>
+                <tr><td>출판사</td><td><input type="text" name="publisher" required></td></tr>
+                <tr><td>발행일자</td><td><input type="date" name="pub_date" required></td></tr>
+                <tr><td>쪽수</td><td><input type="number" name="tot_page" size="5" required>페이지</td></tr>
+                <tr><td>ISBN</td><td><input type="text" name="isbn" maxlength="15" required></td></tr>
+                <tr><td>정가</td><td><input type="number" name="price" required>원</td></tr>
+                <tr>
+                    <td>소장 도서관</td>
+                    <td>
+                        <select name="home_lib">
+                            <option value="본관">본관</option>
+                            <option value="분관">분관</option>
+                        </select>
+                    </td>
+                </tr>
+                <tr><td>도서사진</td><td><input type="file" name="image" accept="image/*"></td></tr>
+            </table>
+            <input type="submit" value="제출">
+        </fieldset>
+    </form>
+    <a href="/">도서목록</a>
+    <!-- html 파일은 ejs include를 못 써서 Copyright를 직접 적음 -->
+    <hr>
+    <p style="text-align:center; color:gray;">Copyright © 2026 / 202210113 / 김성훈 All rights reserved.</p>
+</body>
+</html>

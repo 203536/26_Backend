@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <title>도서 관리 페이지</title>
+    <link rel="stylesheet" href="/stylesheets/style.css">
+</head>
+<body>
+    <h1>도서 관리 - <%= book.title %></h1>
+    <!-- 이 화면에서 정보 수정, 삭제까지 바로 갈 수 있게 버튼을 모아둠 -->
+    <div class="top-bar">
+        <a href="/">도서목록</a>
+        <a href="/edit/<%= book.book_id %>">정보 수정</a>
+        <a href="/delete/<%= book.book_id %>" onclick="return confirm('이동 기록과 메모까지 전부 삭제됩니다. 진행할까요?')">삭제</a>
+    </div>
+
+    <!-- 왼쪽: 도서 정보 + 위치/상태 + 이동 이력 / 오른쪽: 관리 메모 -->
+    <div class="layout">
+        <div class="left">
+            <div class="card">
+                <h2>도서정보</h2>
+                <div class="book-info">
+                    <img src="/images/<%= book.image %>" width="120" alt="도서사진">
+                    <table>
+                        <tr><td>제목</td><td><%= book.title %></td><td>저자</td><td><%= book.author %></td></tr>
+                        <tr><td>출판사</td><td><%= book.publisher %></td><td>발행일자</td><td><%= book.pub_date %></td></tr>
+                        <tr><td>쪽수</td><td><%= book.tot_page %>페이지</td><td>ISBN</td><td><%= book.isbn %></td></tr>
+                        <tr><td>정가</td><td><%= book.price %>원</td><td>소장</td><td><%= book.home_lib %></td></tr>
+                    </table>
+                </div>
+            </div>
+
+            <!-- ===================== [새 기능] 도서 위치 / 상태 관리 ===================== -->
+            <div class="card">
+                <h2>도서 위치 / 상태</h2>
+                <p class="now">
+                    현재 상태 : <b><%= book.status %></b> /
+                    현재 위치 : <b><%= book.location %></b>
+                    <% if (book.status == '보관중') { %>
+                        <span class="ok">대출 가능</span>
+                    <% } else { %>
+                        <span class="no">지금은 대출 불가</span>
+                    <% } %>
+                </p>
+
+                <!-- 상태, 위치를 고르고 신청자를 적으면 /move/번호 로 보내서 상태 변경 + 이력 기록 -->
+                <form method="post" action="/move/<%= book.book_id %>">
+                    <fieldset>
+                        <legend>상태 변경</legend>
+                        상태
+                        <select name="status">
+                            <% ['보관중', '대출중', '상호대차중', '복귀중', '대기중', '손상', '실종', '제적'].forEach(function(s){ %>
+                            <option value="<%= s %>" <%= book.status == s ? 'selected' : '' %>><%= s %></option>
+                            <% }); %>
+                        </select>
+                        위치
+                        <select name="location">
+                            <% ['본관', '분관', '본관→분관', '분관→본관'].forEach(function(l){ %>
+                            <option value="<%= l %>" <%= book.location == l ? 'selected' : '' %>><%= l %></option>
+                            <% }); %>
+                        </select>
+                        신청자 <input type="text" name="requester" placeholder="없으면 비워두기">
+                        <input type="submit" value="변경">
+                    </fieldset>
+                </form>
+
+                <h3>이동 이력</h3>
+                <table border="1">
+                    <tr><th>일시</th><th>상태</th><th>위치</th><th>신청자</th><th class="btn-col">삭제</th></tr>
+                    <% moves.forEach(function(m){ %>
+                    <tr>
+                        <td><%= m.move_date %></td>
+                        <td><%= m.status %></td>
+                        <!-- 위치에 →가 있으면 이송중이라는 뜻 -->
+                        <td><%= m.location.indexOf('→') != -1 ? m.location.replace('→', '에서 ') + '(으)로 가는 중' : m.location %></td>
+                        <td><%= m.requester %></td>
+                        <!-- 잘못 기록한 이력 한 줄 삭제 -->
+                        <td class="btn-col"><a class="btn-small" href="/move/delete/<%= book.book_id %>/<%= m.move_no %>" onclick="return confirm('이 이동 기록을 삭제할까요?')">삭제</a></td>
+                    </tr>
+                    <% }); %>
+                    <% if (moves.length == 0) { %>
+                    <tr><td colspan="5">아직 이동 기록이 없습니다.</td></tr>
+                    <% } %>
+                </table>
+            </div>
+        </div>
+
+        <!-- ===================== 관리 메모 (book_review 테이블 활용) ===================== -->
+        <div class="right">
+            <div class="card">
+                <h2>관리 메모 작성</h2>
+                <form method="post">
+                    작성 관리자<br>
+                    <input type="text" name="writer" placeholder="예) 본관 관리자" required><br><br>
+                    메모<br>
+                    <textarea name="content" rows="4" placeholder="예) 분관에서 도서 수령 완료, 표지 일부 훼손 확인" required></textarea><br>
+                    <input type="submit" value="메모 저장">
+                </form>
+            </div>
+
+            <div class="card">
+                <h2>관리 메모 리스트</h2>
+                <table border="1">
+                    <tr><th>번호</th><th>작성 관리자</th><th>메모</th><th class="btn-col">삭제</th></tr>
+                    <% reviews.forEach(function(r){ %>
+                    <tr>
+                        <td><%= r.review_no %></td>
+                        <td><%= r.writer %></td>
+                        <td><%= r.content %></td>
+                        <!-- 메모 삭제 (book_review 테이블에서 DELETE) -->
+                        <td class="btn-col"><a class="btn-small" href="/memo/delete/<%= book.book_id %>/<%= r.review_no %>" onclick="return confirm('이 메모를 삭제할까요?')">삭제</a></td>
+                    </tr>
+                    <% }); %>
+                    <% if (reviews.length == 0) { %>
+                    <tr><td colspan="4">아직 메모가 없습니다.</td></tr>
+                    <% } %>
+                </table>
+            </div>
+        </div>
+    </div>
+    <%- include('footer') %>
+</body>
+</html>
